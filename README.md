@@ -7,10 +7,16 @@
 ## Quick Start
 
 ```bash
-curl -fsSL https://bun.sh/install | bash && \
-  source ~/.bashrc && \
-  npm install -g @anthropic-ai/claude-code && \
-  bunx kvasir-skills@latest install
+# 1. Install bun + Claude Code
+curl -fsSL https://bun.sh/install | bash && source ~/.bashrc
+npm install -g @anthropic-ai/claude-code
+
+# 2. Set API key
+echo 'export ANTHROPIC_API_KEY="sk-ant-api03-...."' >> ~/.bashrc
+source ~/.bashrc
+
+# 3. Install Kvasir skills
+bunx --bun kvasir-skills@github:zirz1911/loki-skills-cli install -g -y
 ```
 
 จากนั้นเปิด Claude Code และรัน `/awaken`
