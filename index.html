@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kvasir Skills — Install Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #0a0a0a;
+      --bg2:     #111111;
+      --bg3:     #1a1a1a;
+      --green:   #39d353;
+      --green2:  #22a03a;
+      --green3:  #0d5c1f;
+      --dim:     #3a3a3a;
+      --muted:   #666;
+      --text:    #e8e8e8;
+      --glow:    0 0 20px #39d35366, 0 0 60px #39d35322;
+      --glow-sm: 0 0 10px #39d35355;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ── Scanline overlay ─────────────────────── */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 9999;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.08) 2px,
+        rgba(0,0,0,0.08) 4px
+      );
+    }
+
+    /* ── Slide container ──────────────────────── */
+    .deck {
+      width: 100%; height: 100%;
+      display: flex;
+      transition: transform 0.55s cubic-bezier(0.77, 0, 0.175, 1);
+    }
+
+    .slide {
+      min-width: 100vw; height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 40px 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── Corner grid decoration ──────────────── */
+    .slide::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--bg3) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg3) 1px, transparent 1px);
+      background-size: 40px 40px;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .slide-inner {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 860px;
+    }
+
+    /* ── Step badge ───────────────────────────── */
+    .step-badge {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.65rem;
+      color: var(--green);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      opacity: 0.8;
+    }
+
+    /* ── Headings ─────────────────────────────── */
+    h1 {
+      font-family: 'Silkscreen', monospace;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      color: var(--green);
+      text-shadow: var(--glow);
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-family: 'Silkscreen', monospace;
+      font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+      color: var(--green);
+      text-shadow: var(--glow-sm);
+      margin-bottom: 20px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    /* ── Platform tabs ────────────────────────── */
+    .tabs {
+      display: flex; gap: 4px;
+      margin-bottom: 0;
+      border-bottom: 1px solid var(--bg3);
+    }
+
+    .tab {
+      padding: 6px 16px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      border: none; background: none;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      margin-bottom: -1px;
+    }
+
+    .tab:hover { color: var(--text); }
+    .tab.active {
+      color: var(--green);
+      border-bottom-color: var(--green);
+      text-shadow: var(--glow-sm);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ── Code block ───────────────────────────── */
+    .code-wrap {
+      position: relative;
+      background: var(--bg2);
+      border: 1px solid var(--bg3);
+      border-top: none;
+      border-radius: 0 0 6px 6px;
+    }
+
+    .code-wrap.no-tabs {
+      border-top: 1px solid var(--bg3);
+      border-radius: 6px;
+    }
+
+    pre {
+      padding: 20px 52px 20px 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.7;
+      color: var(--text);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .copy-btn {
+      position: absolute; top: 10px; right: 10px;
+      background: var(--bg3);
+      border: 1px solid var(--dim);
+      color: var(--muted);
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+
+    .copy-btn:hover {
+      color: var(--green);
+      border-color: var(--green);
+      box-shadow: var(--glow-sm);
+    }
+
+    .copy-btn.copied {
+      color: var(--green);
+      border-color: var(--green);
+      box-shadow: var(--glow-sm);
+    }
+
+    /* Syntax highlight */
+    .c-comment { color: #555; }
+    .c-cmd     { color: #7dd3fc; }
+    .c-flag    { color: #fbbf24; }
+    .c-string  { color: #86efac; }
+    .c-url     { color: #a78bfa; }
+    .c-highlight { color: var(--green); font-weight: 500; }
+
+    /* ── Prompt box ───────────────────────────── */
+    .prompt-box {
+      background: var(--bg2);
+      border: 1px solid var(--green3);
+      border-left: 3px solid var(--green);
+      border-radius: 6px;
+      padding: 20px 52px 20px 20px;
+      position: relative;
+      box-shadow: inset 0 0 30px #39d35308;
+    }
+
+    .prompt-box p {
+      font-size: 0.85rem;
+      line-height: 1.8;
+      color: var(--text);
+    }
+
+    .prompt-label {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.6rem;
+      color: var(--green);
+      letter-spacing: 0.1em;
+      margin-bottom: 10px;
+      opacity: 0.7;
+    }
+
+    /* ── Checklist ────────────────────────────── */
+    .checklist {
+      display: grid; gap: 10px;
+    }
+
+    .check-item {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--bg2);
+      border: 1px solid var(--bg3);
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-size: 0.85rem;
+    }
+
+    .check-icon {
+      width: 20px; height: 20px;
+      border: 2px solid var(--green3);
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      color: var(--green);
+      font-size: 0.7rem;
+    }
+
+    /* ── Welcome slide extras ─────────────────── */
+    .brand-line {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.7rem;
+      color: var(--dim);
+      letter-spacing: 0.3em;
+      margin-bottom: 20px;
+    }
+
+    .start-btn {
+      margin-top: 32px;
+      padding: 12px 32px;
+      background: var(--green3);
+      border: 1px solid var(--green2);
+      color: var(--green);
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      border-radius: 4px;
+      text-shadow: var(--glow-sm);
+      box-shadow: var(--glow-sm);
+      transition: all 0.2s;
+    }
+
+    .start-btn:hover {
+      background: #1a5c2a;
+      box-shadow: var(--glow);
+    }
+
+    .steps-overview {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    .step-pill {
+      background: var(--bg2);
+      border: 1px solid var(--bg3);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* ── Note ─────────────────────────────────── */
+    .note {
+      margin-top: 14px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .note span { color: var(--green); }
+
+    /* ── Skills table ─────────────────────────── */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .skill-tag {
+      background: var(--bg2);
+      border: 1px solid var(--bg3);
+      border-radius: 4px;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    .skill-tag span { color: var(--green); }
+
+    /* ── Navigation ───────────────────────────── */
+    #nav-prev, #nav-next {
+      position: fixed;
+      top: 50%; transform: translateY(-50%);
+      background: var(--bg2);
+      border: 1px solid var(--dim);
+      color: var(--muted);
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100;
+      transition: all 0.2s;
+    }
+
+    #nav-prev { left: 16px; }
+    #nav-next { right: 16px; }
+
+    #nav-prev:hover, #nav-next:hover {
+      border-color: var(--green);
+      color: var(--green);
+      box-shadow: var(--glow-sm);
+    }
+
+    #nav-prev.hidden, #nav-next.hidden { opacity: 0; pointer-events: none; }
+
+    /* ── Dots ─────────────────────────────────── */
+    #dots {
+      position: fixed; bottom: 20px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; gap: 8px; z-index: 100;
+    }
+
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--dim);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .dot.active {
+      background: var(--green);
+      box-shadow: var(--glow-sm);
+      width: 18px; border-radius: 3px;
+    }
+
+    /* ── Slide number ─────────────────────────── */
+    #slide-num {
+      position: fixed; top: 20px; right: 20px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.6rem;
+      color: var(--dim);
+      letter-spacing: 0.1em;
+      z-index: 100;
+    }
+
+    /* ── Blink cursor ─────────────────────────── */
+    .cursor::after {
+      content: '█';
+      animation: blink 1s step-end infinite;
+      color: var(--green);
+      font-size: 0.9em;
+    }
+
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* ── Done slide ───────────────────────────── */
+    .done-glow {
+      font-family: 'Silkscreen', monospace;
+      font-size: clamp(2rem, 5vw, 4rem);
+      color: var(--green);
+      text-shadow: var(--glow), 0 0 100px #39d35344;
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { text-shadow: var(--glow), 0 0 100px #39d35344; }
+      50%       { text-shadow: 0 0 30px #39d353aa, 0 0 120px #39d35366; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="deck" class="deck">
+
+  <!-- ─────────────────────── SLIDE 0 — Welcome ─── -->
+  <div class="slide">
+    <div class="slide-inner">
+      <div class="brand-line">// KVASIR SKILLS — SETUP GUIDE</div>
+      <h1 class="cursor">Install Kvasir Skills</h1>
+      <p class="subtitle">
+        คู่มือตั้งค่า Claude Code + Kvasir Skills บนเครื่องใหม่<br/>
+        รองรับ Linux · macOS · WSL · Windows — 35 skills พร้อมใช้งาน
+      </p>
+      <div class="steps-overview">
+        <div class="step-pill">01 Node + npm</div>
+        <div class="step-pill">02 bun</div>
+        <div class="step-pill">03 GitHub CLI</div>
+        <div class="step-pill">04 Claude Code</div>
+        <div class="step-pill">05 API Key</div>
+        <div class="step-pill">06 Kvasir Skills ✦</div>
+        <div class="step-pill">07 Done</div>
+      </div>
+      <button class="start-btn" onclick="go(1)">START →</button>
+    </div>
+  </div>
+
+  <!-- ─────────────────────── SLIDE 1 — Node/npm ─── -->
+  <div class="slide">
+    <div class="slide-inner">
+      <div class="step-badge">Step 01 / 06</div>
+      <h2>Node.js + npm</h2>
+      <p class="subtitle">ต้องการ Node.js เพื่อรัน Claude Code CLI</p>
+
+      <div class="tabs" id="tabs-node">
+        <button class="tab active" onclick="switchTab('node','linux',this)">Linux / WSL</button>
+        <button class="tab" onclick="switchTab('node','mac',this)">macOS</button>
+        <button class="tab" onclick="switchTab('node','win',this)">Windows</button>
+      </div>
+      <div class="code-wrap">
+        <div id="node-linux" class="tab-content active">
+          <pre><span class="c-comment"># ติดตั้ง nvm (Node Version Manager) — แนะนำ</span>
+<span class="c-cmd">curl</span> <span class="c-flag">-o-</span> https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+<span class="c-cmd">source</span> ~/.bashrc
+<span class="c-cmd">nvm install</span> <span class="c-flag">--lts</span>
+
+<span class="c-comment"># ตรวจสอบ</span>
+<span class="c-cmd">node</span> <span class="c-flag">--version</span>
+<span class="c-cmd">npm</span> <span class="c-flag">--version</span></pre>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <div id="node-mac" class="tab-content">
+          <pre><span class="c-comment"># ติดตั้งผ่าน Homebrew</span>
+<span class="c-cmd">brew install</span> node
+
+<span class="c-comment"># หรือผ่าน nvm</span>
+<span class="c-cmd">curl</span> <span class="c-flag">-o-</span> https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+<span class="c-cmd">nvm install</span> <span class="c-flag">--lts</span></pre>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <div id="node-win" class="tab-content">
+          <pre><span class="c-comment"># ติดตั้งผ่าน winget</span>
+<span class="c-cmd">winget install</span> OpenJS.NodeJS.LTS
+
+<span class="c-comment"># หรือดาวน์โหลดที่ nodejs.org แล้วรัน installer</span></pre>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────── SLIDE 2 — bun ─── -->
+  <div class="slide">
+    <div class="slide-inner">
+      <div class="step-badge">Step 02 / 06</div>
+      <h2>bun</h2>
+      <p class="subtitle">JavaScript runtime — ใช้รัน kvasir-skills installer</p>
+
+      <div class="tabs" id="tabs-bun">
+        <button class="tab active" onclick="switchTab('bun','linux',this)">Linux / WSL</button>
+        <button class="tab" onclick="switchTab('bun','mac',this)">macOS</button>
+        <button class="tab" onclick="switchTab('bun','win',this)">Windows</button>
+        <button class="tab" onclick="switchTab('bun','npm',this)">via npm</button>
+      </div>
+      <div class="code-wrap">
+        <div id="bun-linux" class="tab-content active">
+          <pre><span class="c-cmd">curl</span> <span class="c-flag">-fsSL</span> https://bun.sh/install | bash
+<span class="c-cmd">source</span> ~/.bashrc
+
+<span class="c-comment"># ตรวจสอบ</span>
+<span class="c-cmd">bun</span> <span class="c-flag">--version</span></pre>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <div id="bun-mac" class="tab-content">
+          <pre><span class="c-cmd">curl</span> <span class="c-flag">-fsSL</span> https://bun.sh/install | bash
+<span class="c-cmd">source</span> ~/.zshrc
+
+<span class="c-comment"># หรือผ่าน Homebrew</span>
+<span class="c-cmd">brew install</span> oven-sh/bun/bun</pre>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <div id="bun-win" class="tab-content">
+          <pre><span class="c-comment"># PowerShell</span>
+<span class="c-cmd">powershell</span> <span class="c-flag">-c</span> <span class="c-string">"irm bun.sh/install.ps1 | iex"</span></pre>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <div id="bun-npm" class="tab-content">
+          <pre><span class="c-comment"># ถ้ามี Node แล้ว — ทุก platform</span>
+<span class="c-cmd">npm install</span> <span class="c-flag">-g</span> bun</pre>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────── SLIDE 3 — GitHub CLI ─── -->
+  <div class="slide">
+    <div class="slide-inner">
+      <div class="step-badge">Step 03 / 06</div>
+      <h2>GitHub CLI</h2>
+      <p class="subtitle">ใช้สำหรับ clone repos และทำงานกับ GitHub ผ่าน terminal</p>
+
+      <div class="tabs" id="tabs-gh">
+        <button class="tab active" onclick="switchTab('gh','linux',this)">Linux / WSL</button>
+        <button class="tab" onclick="switchTab('gh','mac',this)">macOS</button>
+        <button class="tab" onclick="switchTab('gh','win',this)">Windows</button>
+      </div>
+      <div class="code-wrap">
+        <div id="gh-linux" class="tab-content active">
+          <pre><span class="c-cmd">sudo apt install</span> gh <span class="c-flag">-y</span>
+<span class="c-cmd">gh auth login</span></pre>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <div id="gh-mac" class="tab-content">
+          <pre><span class="c-cmd">brew install</span> gh
+<span class="c-cmd">gh auth login</span></pre>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <div id="gh-win" class="tab-content">
+          <pre><span class="c-cmd">winget install</span> GitHub.cli
+<span class="c-comment"># เปิด terminal ใหม่แล้ว:</span>
+<span class="c-cmd">gh auth login</span></pre>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+      </div>
+      <p class="note">หลัง <span>gh auth login</span> — เลือก GitHub.com → HTTPS → Paste an authentication token</p>
+    </div>
+  </div>
+
+  <!-- ─────────────────────── SLIDE 4 — Claude Code ─── -->
+  <div class="slide">
+    <div class="slide-inner">
+      <div class="step-badge">Step 04 / 06</div>
+      <h2>Claude Code CLI</h2>
+      <p class="subtitle">ติดตั้ง Claude Code — ใช้ได้ทุก platform</p>
+
+      <div class="code-wrap no-tabs">
+        <pre><span class="c-cmd">npm install</span> <span class="c-flag">-g</span> @anthropic-ai/claude-code
+
+<span class="c-comment"># ตรวจสอบ</span>
+<span class="c-cmd">claude</span> <span class="c-flag">--version</span></pre>
+        <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+      </div>
+
+      <p class="note" style="margin-top:24px;">ขั้นตอนถัดไป — ตั้งค่า API Key เพื่อให้ Claude Code เชื่อมต่อกับ Anthropic ได้</p>
+    </div>
+  </div>
+
+  <!-- ─────────────────────── SLIDE 5 — API Key ─── -->
+  <div class="slide">
+    <div class="slide-inner">
+      <div class="step-badge">Step 05 / 06</div>
+      <h2>ANTHROPIC_API_KEY</h2>
+      <p class="subtitle">ขอ API Key ได้ที่ console.anthropic.com → API Keys</p>
+
+      <div class="tabs" id="tabs-key">
+        <button class="tab active" onclick="switchTab('key','bash',this)">bash</button>
+        <button class="tab" onclick="switchTab('key','zsh',this)">zsh</button>
+        <button class="tab" onclick="switchTab('key','win',this)">Windows</button>
+      </div>
+      <div class="code-wrap">
+        <div id="key-bash" class="tab-content active">
+          <pre><span class="c-cmd">echo</span> <span class="c-string">'export ANTHROPIC_API_KEY="sk-ant-api03-...."'</span> >> ~/.bashrc
+<span class="c-cmd">source</span> ~/.bashrc
+
+<span class="c-comment"># ตรวจสอบ</span>
+<span class="c-cmd">echo</span> $ANTHROPIC_API_KEY</pre>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <div id="key-zsh" class="tab-content">
+          <pre><span class="c-cmd">echo</span> <span class="c-string">'export ANTHROPIC_API_KEY="sk-ant-api03-...."'</span> >> ~/.zshrc
+<span class="c-cmd">source</span> ~/.zshrc
+
+<span class="c-comment"># ตรวจสอบ</span>
+<span class="c-cmd">echo</span> $ANTHROPIC_API_KEY</pre>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <div id="key-win" class="tab-content">
+          <pre><span class="c-comment"># PowerShell — ตั้งค่า permanent</span>
+[System.Environment]::SetEnvironmentVariable(
+  <span class="c-string">"ANTHROPIC_API_KEY"</span>,
+  <span class="c-string">"sk-ant-api03-...."</span>,
+  <span class="c-string">"User"</span>
+)
+
+<span class="c-comment"># เปิด terminal ใหม่แล้วตรวจสอบ</span>
+$env:ANTHROPIC_API_KEY</pre>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+      </div>
+      <p class="note">แทนที่ <span>sk-ant-api03-....</span> ด้วย key จริงของคุณ</p>
+    </div>
+  </div>
+
+  <!-- ─────────────────────── SLIDE 6 — Skills ─── -->
+  <div class="slide">
+    <div class="slide-inner">
+      <div class="step-badge">Step 06 / 06 — Claude Code Prompt</div>
+      <h2>ติดตั้ง Kvasir Skills</h2>
+      <p class="subtitle">เปิด Claude Code ในโปรเจกต์ใดก็ได้ แล้ววาง prompt นี้</p>
+
+      <div class="prompt-label">// CLAUDE CODE PROMPT</div>
+      <div class="prompt-box">
+        <p>ช่วยติดตั้ง Kvasir Skills ในเครื่องนี้:<br/>
+&nbsp;&nbsp;<span style="color:var(--green)">bunx --bun kvasir-skills@github:zirz1911/loki-skills-cli install -g -y</span><br/><br/>
+แล้วตรวจสอบว่าติดตั้งสำเร็จด้วย <span style="color:var(--green)">ls ~/.claude/skills/</span><br/>
+ควรเห็น 35 skills เช่น wrap, learn, trace, awaken, smart-route</p>
+        <button class="copy-btn" onclick="copyPrompt(this)">COPY</button>
+      </div>
+
+      <div style="margin-top:16px;">
+        <div class="skills-grid">
+          <div class="skill-tag"><span>/</span>wrap</div>
+          <div class="skill-tag"><span>/</span>learn</div>
+          <div class="skill-tag"><span>/</span>trace</div>
+          <div class="skill-tag"><span>/</span>awaken</div>
+          <div class="skill-tag"><span>/</span>smart-route</div>
+          <div class="skill-tag"><span>/</span>standup</div>
+          <div class="skill-tag"><span>/</span>forward</div>
+          <div class="skill-tag"><span>/</span>feel</div>
+          <div class="skill-tag"><span>+</span>28 more</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────── SLIDE 7 — Done ─── -->
+  <div class="slide">
+    <div class="slide-inner" style="text-align:center;">
+      <div class="done-glow">KVASIR READY</div>
+      <p class="subtitle" style="margin-top:16px;">
+        Restart Claude Code เพื่อโหลด skills ใหม่
+      </p>
+
+      <div class="code-wrap no-tabs" style="text-align:left;margin:24px 0;">
+        <pre><span class="c-comment"># ตรวจสอบ skills</span>
+<span class="c-cmd">ls</span> ~/.claude/skills/
+
+<span class="c-comment"># ลองใช้งาน</span>
+<span class="c-highlight">/wrap</span>
+<span class="c-highlight">/learn</span>
+<span class="c-highlight">/awaken</span></pre>
+        <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+      </div>
+
+      <div class="checklist">
+        <div class="check-item"><div class="check-icon">✓</div> Node.js + npm พร้อมใช้</div>
+        <div class="check-item"><div class="check-icon">✓</div> bun พร้อมใช้</div>
+        <div class="check-item"><div class="check-icon">✓</div> claude CLI พร้อมใช้</div>
+        <div class="check-item"><div class="check-icon">✓</div> ANTHROPIC_API_KEY ตั้งค่าแล้ว</div>
+        <div class="check-item"><div class="check-icon">✓</div> ~/.claude/skills/ มี 35 skills</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- Navigation -->
+<button id="nav-prev" onclick="go(current-1)">←</button>
+<button id="nav-next" onclick="go(current+1)">→</button>
+<div id="dots"></div>
+<div id="slide-num"></div>
+
+<script>
+  const TOTAL = 8
+  let current = 0
+
+  // ── Dots ──
+  const dotsEl = document.getElementById('dots')
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('div')
+    d.className = 'dot' + (i === 0 ? ' active' : '')
+    d.onclick = () => go(i)
+    dotsEl.appendChild(d)
+  }
+
+  function go(n) {
+    if (n < 0 || n >= TOTAL) return
+    current = n
+    document.getElementById('deck').style.transform = `translateX(-${n * 100}vw)`
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === n))
+    document.getElementById('nav-prev').classList.toggle('hidden', n === 0)
+    document.getElementById('nav-next').classList.toggle('hidden', n === TOTAL - 1)
+    document.getElementById('slide-num').textContent = `${String(n).padStart(2,'0')} / ${String(TOTAL-1).padStart(2,'0')}`
+  }
+
+  go(0)
+
+  // ── Keyboard ──
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown')  go(current + 1)
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')    go(current - 1)
+  })
+
+  // ── Tabs ──
+  function switchTab(group, id, btn) {
+    document.querySelectorAll(`#tabs-${group} .tab`).forEach(t => t.classList.remove('active'))
+    btn.classList.add('active')
+    document.querySelectorAll(`[id^="${group}-"]`).forEach(c => c.classList.remove('active'))
+    document.getElementById(`${group}-${id}`).classList.add('active')
+  }
+
+  // ── Copy code ──
+  function copyCode(btn) {
+    const pre = btn.closest('.code-wrap').querySelector('.tab-content.active pre')
+             || btn.closest('.code-wrap').querySelector('pre')
+    const text = pre.innerText
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'COPIED!'
+      btn.classList.add('copied')
+      setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied') }, 1500)
+    })
+  }
+
+  // ── Copy prompt ──
+  function copyPrompt(btn) {
+    const text = `ช่วยติดตั้ง Kvasir Skills ในเครื่องนี้:\n  bunx --bun kvasir-skills@github:zirz1911/loki-skills-cli install -g -y\n\nแล้วตรวจสอบว่าติดตั้งสำเร็จด้วย ls ~/.claude/skills/\nควรเห็น 35 skills เช่น wrap, learn, trace, awaken, smart-route`
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'COPIED!'
+      btn.classList.add('copied')
+      setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied') }, 1500)
+    })
+  }
+</script>
+</body>
+</html>
