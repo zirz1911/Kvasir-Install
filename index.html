@@ -306,6 +306,50 @@
 
     .note span { color: var(--green); }
 
+    /* ── API Key Input ────────────────────────── */
+    .key-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      background: var(--bg3);
+      border: 1px solid var(--dim);
+      border-radius: 6px;
+      padding: 10px 16px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .key-input-wrap:focus-within {
+      border-color: var(--green);
+      box-shadow: var(--glow-sm);
+    }
+    .key-input-wrap label {
+      color: var(--muted);
+      font-size: 0.68rem;
+      white-space: nowrap;
+      letter-spacing: 0.1em;
+      flex-shrink: 0;
+    }
+    .key-input-wrap input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--green);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      min-width: 0;
+    }
+    .key-input-wrap input::placeholder { color: var(--dim); }
+    .key-set-badge {
+      display: none;
+      color: var(--green);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      flex-shrink: 0;
+    }
+    .key-set-badge.visible { display: inline; }
+
     /* ── Skills table ─────────────────────────── */
     .skills-grid {
       display: grid;
@@ -613,6 +657,14 @@
       <h2>ANTHROPIC_API_KEY</h2>
       <p class="subtitle">ขอ API Key ได้ที่ console.anthropic.com → API Keys</p>
 
+      <div class="key-input-wrap">
+        <label>YOUR KEY →</label>
+        <input type="text" id="api-key-input" placeholder="sk-ant-api03-...." autocomplete="off" spellcheck="false"
+               oninput="updateApiKey(this.value)"
+               onkeydown="if(event.key==='Enter')updateApiKey(this.value)" />
+        <span class="key-set-badge" id="key-set-badge">✓ SET</span>
+      </div>
+
       <div class="tabs" id="tabs-key">
         <button class="tab active" onclick="switchTab('key','bash',this)">bash</button>
         <button class="tab" onclick="switchTab('key','zsh',this)">zsh</button>
@@ -620,7 +672,7 @@
       </div>
       <div class="code-wrap">
         <div id="key-bash" class="tab-content active">
-          <pre><span class="c-cmd">echo</span> <span class="c-string">'export ANTHROPIC_API_KEY="sk-ant-api03-...."'</span> >> ~/.bashrc
+          <pre><span class="c-cmd">echo</span> <span class="c-string">'export ANTHROPIC_API_KEY="<span id="kv-bash">sk-ant-api03-....</span>"'</span> >> ~/.bashrc
 <span class="c-cmd">source</span> ~/.bashrc
 
 <span class="c-comment"># ตรวจสอบ</span>
@@ -628,7 +680,7 @@
           <button class="copy-btn" onclick="copyCode(this)">COPY</button>
         </div>
         <div id="key-zsh" class="tab-content">
-          <pre><span class="c-cmd">echo</span> <span class="c-string">'export ANTHROPIC_API_KEY="sk-ant-api03-...."'</span> >> ~/.zshrc
+          <pre><span class="c-cmd">echo</span> <span class="c-string">'export ANTHROPIC_API_KEY="<span id="kv-zsh">sk-ant-api03-....</span>"'</span> >> ~/.zshrc
 <span class="c-cmd">source</span> ~/.zshrc
 
 <span class="c-comment"># ตรวจสอบ</span>
@@ -639,7 +691,7 @@
           <pre><span class="c-comment"># PowerShell — ตั้งค่า permanent</span>
 [System.Environment]::SetEnvironmentVariable(
   <span class="c-string">"ANTHROPIC_API_KEY"</span>,
-  <span class="c-string">"sk-ant-api03-...."</span>,
+  <span class="c-string">"<span id="kv-win">sk-ant-api03-....</span>"</span>,
   <span class="c-string">"User"</span>
 )
 
@@ -1040,6 +1092,16 @@ $env:ANTHROPIC_API_KEY</pre>
       btn.classList.add('copied')
       setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied') }, 1500)
     })
+  }
+
+  // ── API Key live fill ──
+  function updateApiKey(val) {
+    const key = val.trim() || 'sk-ant-api03-....'
+    document.getElementById('kv-bash').textContent = key
+    document.getElementById('kv-zsh').textContent  = key
+    document.getElementById('kv-win').textContent  = key
+    const badge = document.getElementById('key-set-badge')
+    badge.classList.toggle('visible', val.trim().length > 0)
   }
 
   // ── Copy prompt ──
